@@ -74,7 +74,7 @@ Execute Obsidian commands by drawing mouse gestures while holding modifier keys.
 
 ```bash
 # Clone the repository
-git clone https://github.com/dd200/obsidian-gesture-commander.git
+git clone https://github.com/3C0D/obsidian-gesture-commander.git
 
 # Install dependencies
 yarn install
