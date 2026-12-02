@@ -1,6 +1,6 @@
 {
   "name": "obsidian-gesture-commander",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Execute commands by drawing mouse gestures while holding modifier keys",
   "type": "module",
   "main": "src/index.ts",
@@ -65,7 +65,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/dd200/obsidian-gesture-commander.git"
+    "url": "https://github.com/3C0D/obsidian-gesture-commander.git"
   },
-  "author": "dd200"
+  "author": "3C0D"
 }
