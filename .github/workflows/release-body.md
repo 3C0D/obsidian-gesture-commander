@@ -1,1 +1,1 @@
-fix wrong name in manifest stopping updates
+fix: delete event on loose focus
