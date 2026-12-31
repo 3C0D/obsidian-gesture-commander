@@ -83,7 +83,7 @@ export class GestureCapture {
 
   handlePointerMove = (event: PointerEvent): void => {
     if (event.pointerType !== 'mouse') return;
-    if (this.shouldCancelForFocusOrModal(event)) {
+    if (this.shouldCancelForFocus(event)) {
       if (this.isCapturing || this.modifierPressed) {
         this.reset();
       }
@@ -148,8 +148,8 @@ export class GestureCapture {
    * Handles keyup events to detect when modifier keys are released and complete the gesture
    */
   handleKeyUp = (event: KeyboardEvent): void => {
-    // A modal or a background window must not complete a stale gesture.
-    if (this.shouldCancelForFocusOrModal(event)) {
+    // A background window must not complete a stale gesture.
+    if (this.shouldCancelForFocus(event)) {
       this.reset();
       return;
     }
@@ -260,13 +260,13 @@ export class GestureCapture {
   }
 
   /**
-   * Returns true when the event belongs to a background window or a modal.
-   * In either case, an ongoing gesture must not continue in the background.
+   * Returns true when the event belongs to a window without focus.
+   * An ongoing gesture must not continue in the background.
    */
-  private shouldCancelForFocusOrModal(event: Event): boolean {
+  private shouldCancelForFocus(event: Event): boolean {
     const target = event.target as HTMLElement | null;
     const doc = target?.ownerDocument ?? document;
-    return !doc.hasFocus() || Boolean(doc.querySelector('.modal'));
+    return !doc.hasFocus();
   }
 
   /**

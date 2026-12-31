@@ -99,8 +99,7 @@ export default class GestureCommanderPlugin extends Plugin {
       this.gestureCapture.handleContextMenu as EventListener
     );
 
-    // Never resume a gesture after a window focus change. This also clears
-    // state left behind when a modal opens after a successful command.
+    // Never resume a gesture after a window focus change.
     const win = doc.defaultView;
     if (win) {
       this.registerDomEvent(win, 'blur', this.gestureCapture.reset);
