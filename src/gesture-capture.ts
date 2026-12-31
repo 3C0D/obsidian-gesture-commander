@@ -36,6 +36,17 @@ export class GestureCapture {
   }
 
   /**
+   * Cancels the current gesture and clears state that must not survive a
+   * window focus change.
+   */
+  reset = (): void => {
+    this.modifierPressed = false;
+    this.hasMovedWhilePressed = false;
+    this.mouseButtonPressed = false;
+    this.stopCapture();
+  };
+
+  /**
    * Handles keydown events to detect when modifier keys are pressed
    */
   handleKeyDown = (event: KeyboardEvent): void => {
@@ -72,6 +83,12 @@ export class GestureCapture {
 
   handlePointerMove = (event: PointerEvent): void => {
     if (event.pointerType !== 'mouse') return;
+    if (this.shouldCancelForFocusOrModal(event)) {
+      if (this.isCapturing || this.modifierPressed) {
+        this.reset();
+      }
+      return;
+    }
     if (!this.modifierPressed || this.mouseButtonPressed) {
       return;
     }
@@ -131,6 +148,12 @@ export class GestureCapture {
    * Handles keyup events to detect when modifier keys are released and complete the gesture
    */
   handleKeyUp = (event: KeyboardEvent): void => {
+    // A modal or a background window must not complete a stale gesture.
+    if (this.shouldCancelForFocusOrModal(event)) {
+      this.reset();
+      return;
+    }
+
     // Check if modifier keys are no longer pressed
     if (!this.areModifierKeysPressed(event)) {
       this.modifierPressed = false;
@@ -224,6 +247,9 @@ export class GestureCapture {
     this.isCapturing = false;
     this.currentStroke = [];
     this.lastPoint = null;
+    // maxStrokeTime is checked from startTime during pointermove. Clearing it
+    // also cancels the deadline when the capture is stopped.
+    this.startTime = 0;
 
     // Restore cursor
     document.body.style.cursor = '';
@@ -231,6 +257,16 @@ export class GestureCapture {
     if (this.visualElement) {
       this.removeVisualFeedback();
     }
+  }
+
+  /**
+   * Returns true when the event belongs to a background window or a modal.
+   * In either case, an ongoing gesture must not continue in the background.
+   */
+  private shouldCancelForFocusOrModal(event: Event): boolean {
+    const target = event.target as HTMLElement | null;
+    const doc = target?.ownerDocument ?? document;
+    return !doc.hasFocus() || Boolean(doc.querySelector('.modal'));
   }
 
   /**
